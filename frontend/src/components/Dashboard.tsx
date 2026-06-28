@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  TrendingUp, 
+import {
+  TrendingUp,
   RefreshCw,
   Search,
   CheckSquare,
@@ -14,6 +14,15 @@ import {
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid
+} from 'recharts';
 import { api } from '../api';
 import type { Campaign, DashboardStats, ActivityLog, Lead } from '../api';
 
@@ -23,14 +32,15 @@ interface DashboardProps {
   refreshStats: (campaignId?: number) => void;
 }
 
-export const Dashboard: React.FC<DashboardProps> = ({ 
-  campaigns, 
+export const Dashboard: React.FC<DashboardProps> = ({
+  campaigns,
   stats: initialStats,
-  refreshStats 
+  refreshStats
 }) => {
   const [selectedCampaignId, setSelectedCampaignId] = useState<number | undefined>(undefined);
   const [stats, setStats] = useState<DashboardStats | null>(initialStats);
   const [topLeads, setTopLeads] = useState<Lead[]>([]);
+  const [scoreDistribution, setScoreDistribution] = useState<any[]>([]);
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
@@ -60,8 +70,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
           .sort((a, b) => b.match_score - a.match_score)
           .slice(0, 3);
         setTopLeads(scoredLeads);
+
+        // Compute Match Score Distribution
+        const bins = { '0-20': 0, '21-40': 0, '41-60': 0, '61-80': 0, '81-100': 0 };
+        leadsRes.forEach(l => {
+          const s = l.match_score;
+          if (s <= 20) bins['0-20']++;
+          else if (s <= 40) bins['21-40']++;
+          else if (s <= 60) bins['41-60']++;
+          else if (s <= 80) bins['61-80']++;
+          else bins['81-100']++;
+        });
+        const distData = Object.keys(bins).map(k => ({ name: k, leads: bins[k as keyof typeof bins] }));
+        setScoreDistribution(distData);
       } else {
         setTopLeads([]);
+        setScoreDistribution([]);
       }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
@@ -259,6 +283,48 @@ export const Dashboard: React.FC<DashboardProps> = ({
             )}
           </div>
 
+          {/* Match Score Distribution Chart */}
+          <div className="glass-panel rounded-2xl p-6">
+            <h3 className="text-md font-bold font-display text-slate-200 mb-6 flex items-center gap-2">
+              <Zap size={18} className="text-indigo-400" />
+              Match Score Distribution
+            </h3>
+            
+            {scoreDistribution.length > 0 ? (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={scoreDistribution} margin={{ top: 10, right: 30, left: 0, bottom: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                    <XAxis 
+                      dataKey="name" 
+                      stroke="#475569" 
+                      tick={{ fill: '#94a3b8', fontSize: 12 }} 
+                      axisLine={false} 
+                      tickLine={false}
+                    />
+                    <YAxis 
+                      stroke="#475569" 
+                      tick={{ fill: '#94a3b8', fontSize: 12 }} 
+                      axisLine={false} 
+                      tickLine={false}
+                      allowDecimals={false}
+                    />
+                    <Tooltip 
+                      cursor={{ fill: 'rgba(99, 102, 241, 0.1)' }}
+                      contentStyle={{ backgroundColor: '#0f1524', border: '1px solid #1e293b', borderRadius: '8px', color: '#f1f5f9' }}
+                      itemStyle={{ color: '#818cf8', fontWeight: 'bold' }}
+                    />
+                    <Bar dataKey="leads" fill="#818cf8" radius={[4, 4, 0, 0]} barSize={40} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-64 text-slate-500 animate-pulse bg-slate-900/20 rounded-xl">
+                <div className="text-sm">No score distribution data available.</div>
+              </div>
+            )}
+          </div>
+
           {/* Top High Match leads list */}
           <div className="glass-panel rounded-2xl p-6">
             <h3 className="text-md font-bold font-display text-slate-200 mb-5 flex items-center gap-2">
@@ -325,13 +391,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         </div>
                         <div className="w-16 bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700/50">
                           <div
-                            className={`h-full rounded-full ${
-                              lead.match_score >= 70 
-                                ? 'bg-emerald-500' 
-                                : lead.match_score >= 45 
-                                ? 'bg-amber-500' 
-                                : 'bg-red-500'
-                            }`}
+                            className={`h-full rounded-full ${lead.match_score >= 70
+                                ? 'bg-emerald-500'
+                                : lead.match_score >= 45
+                                  ? 'bg-amber-500'
+                                  : 'bg-red-500'
+                              }`}
                             style={{ width: `${lead.match_score}%` }}
                           ></div>
                         </div>

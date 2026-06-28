@@ -204,4 +204,21 @@ export const api = {
     params.append('limit', limit.toString());
     return request<ActivityLog[]>(`/activity?${params.toString()}`);
   },
+
+  // System endpoints
+  async getSystemStatus(): Promise<{
+    openai_loaded: boolean;
+    grok_loaded: boolean;
+    serpapi_loaded: boolean;
+    hunter_loaded: boolean;
+    clearbit_loaded: boolean;
+  }> {
+    return request<{
+      openai_loaded: boolean;
+      grok_loaded: boolean;
+      serpapi_loaded: boolean;
+      hunter_loaded: boolean;
+      clearbit_loaded: boolean;
+    }>('/system/status');
+  },
 };

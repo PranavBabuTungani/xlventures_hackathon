@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
-import { 
-  Plus, 
-  Trash2, 
-  Loader2, 
-  FolderPlus, 
-  Sliders, 
-  Users, 
-  Activity, 
+import React, { useState, useEffect } from 'react';
+import {
+  Plus,
+  Trash2,
+  Loader2,
+  FolderPlus,
+  Sliders,
+  Users,
+  Activity,
   Globe,
   Briefcase,
   Play,
   CheckCircle,
-  FileText
+  FileText,
+  Key
 } from 'lucide-react';
 import { api } from '../api';
 import type { Campaign, CampaignCreate, Persona } from '../api';
@@ -21,9 +22,9 @@ interface CampaignFormProps {
   refreshCampaigns: () => Promise<void>;
 }
 
-export const CampaignForm: React.FC<CampaignFormProps> = ({ 
-  campaigns, 
-  refreshCampaigns 
+export const CampaignForm: React.FC<CampaignFormProps> = ({
+  campaigns,
+  refreshCampaigns
 }) => {
   // Form States
   const [name, setName] = useState('AI SaaS Series A Prospects');
@@ -35,7 +36,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const [techStack, setTechStack] = useState<string[]>(['Python', 'React', 'AWS']);
   const [fundingStages, setFundingStages] = useState<string[]>(['Series A']);
   const [keywords, setKeywords] = useState('AI, machine learning, startup, funding');
-  
+
   // Personas State
   const [personas, setPersonas] = useState<Persona[]>([
     { title: 'CTO', seniority: 'c_level', department: '' },
@@ -54,6 +55,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  // System Status
+  const [systemStatus, setSystemStatus] = useState<any>(null);
+
+  useEffect(() => {
+    api.getSystemStatus().then(setSystemStatus).catch(console.error);
+  }, []);
+
   // Dropdown list options
   const industryOptions = [
     "AI / SaaS", "AI / Analytics", "AI / Cloud Infrastructure", "AI / Cybersecurity",
@@ -62,7 +70,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   ];
 
   const techOptions = [
-    "Python", "JavaScript", "TypeScript", "Go", "Rust", "React", "Vue.js", 
+    "Python", "JavaScript", "TypeScript", "Go", "Rust", "React", "Vue.js",
     "FastAPI", "Django", "AWS", "GCP", "Docker", "PostgreSQL", "OpenAI", "LangChain"
   ];
 
@@ -130,7 +138,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       const result = await api.createCampaign(payload);
       setSuccessMsg(`Campaign "${result.name}" created successfully (ID: ${result.id})!`);
       await refreshCampaigns();
-      
+
       // Reset form variables slightly or keep
       setName('AI SaaS Series A Prospects');
     } catch (err: any) {
@@ -176,6 +184,29 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm font-semibold flex items-center gap-2">
           <CheckCircle size={16} />
           {successMsg}
+        </div>
+      )}
+
+      {systemStatus && (
+        <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-wrap gap-4 items-center">
+          <div className="text-xs font-bold text-slate-400 flex items-center gap-1.5 mr-2">
+            <Key size={14} className="text-indigo-400" />
+            API Connections:
+          </div>
+          {[
+            { label: 'OpenAI', loaded: systemStatus.openai_loaded },
+            { label: 'SerpAPI', loaded: systemStatus.serpapi_loaded },
+            { label: 'Hunter', loaded: systemStatus.hunter_loaded },
+            { label: 'Clearbit', loaded: systemStatus.clearbit_loaded },
+          ].map((keyItem, i) => (
+            <div key={i} className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 ${
+              keyItem.loaded 
+                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                : 'bg-slate-800/50 border-slate-700 text-slate-500'
+            }`}>
+              {keyItem.label}: {keyItem.loaded ? 'Loaded ✅' : 'Missing ❌'}
+            </div>
+          ))}
         </div>
       )}
 
@@ -486,11 +517,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                           <FileText size={14} className="text-indigo-400" />
                           {c.name}
                         </div>
-                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${
-                          c.status === 'active' 
-                            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' 
+                        <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${c.status === 'active'
+                            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                             : 'bg-slate-800 border-slate-750 text-slate-400'
-                        }`}>
+                          }`}>
                           {c.status}
                         </span>
                       </div>
