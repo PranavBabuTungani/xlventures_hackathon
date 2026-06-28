@@ -114,37 +114,6 @@ The UI will be available at `http://localhost:8501`
 docker-compose up --build
 ```
 
-## 📋 Demo Walkthrough (5 Minutes)
-
-### Minute 1: Create Campaign
-1. Open UI at `http://localhost:8501`
-2. Go to **⚙️ New Campaign**
-3. Name: "AI SaaS Series A Prospects"
-4. Set ICP: AI/SaaS industry, 50-500 employees, Series A funding
-5. Click **Create Campaign**
-
-### Minute 2: Discover Companies
-1. In existing campaigns, click **🔍 Run Discovery**
-2. Watch as 20 companies are discovered from mock data
-3. View activity log showing agent decisions
-
-### Minute 3: Review & Approve
-1. Go to **📋 Leads** page
-2. Click **🔄 Enrich All Discovered** to enrich leads
-3. Review leads with match scores and enriched data
-4. Approve high-scoring leads, reject low ones
-
-### Minute 4: Execute Actions
-1. Go to **🚀 Execution** page
-2. Generate personalized emails for approved leads
-3. Create CRM tasks
-4. Preview email content (editable)
-
-### Minute 5: Export & Summary
-1. View pipeline funnel on **Dashboard**
-2. Export all leads as CSV
-3. Show activity log of agent decisions
-
 ## 🔌 API Endpoints
 
 | Method | Endpoint | Description |
@@ -211,19 +180,6 @@ xlventures_hackathon/
 └── architecture.md
 ```
 
-## 🏆 Evaluation Criteria
-
-### Platform Architecture (70%) ✅
-- [x] Clear agent separation (Planner, Discovery, Enrichment, Validation, Execution)
-- [x] Reusable design (add new agent with one function)
-- [x] Memory system (no duplicate API calls)
-- [x] Clean UI with human-in-the-loop approval workflow
-- [x] Activity log showing agent decisions
-
-### Business Use Case (30%) ✅
-- [x] Specific niche: "AI SaaS companies with 50-500 employees that just raised Series A"
-- [x] Clear ICP with exact criteria and scoring
-- [x] Full pipeline: discovery → enrichment → approval → action
 
 ## ⚡ Tech Stack
 
