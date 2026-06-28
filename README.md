@@ -8,7 +8,7 @@ An AI-powered platform that automates B2B lead discovery, enrichment, validation
 
 ```mermaid
 graph TD
-    subgraph Frontend ["🖥️ Streamlit UI"]
+    subgraph Frontend ["🖥️ React SPA"]
         A[Campaign Config] --> B[Dashboard]
         B --> C[Lead Review]
         C --> D[Execution]
@@ -103,7 +103,9 @@ The API will be available at `http://localhost:8000` with docs at `http://localh
 ### 4. Start Frontend (separate terminal)
 
 ```bash
-streamlit run frontend/streamlit_app.py
+cd frontend
+npm install
+npm run dev
 ```
 
 The UI will be available at `http://localhost:8501`
@@ -171,7 +173,10 @@ xlventures_hackathon/
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
-│   └── streamlit_app.py           # Complete UI
+│   ├── src/                       # React components, styles, and API integrations
+│   ├── package.json               # Node packages and scripts
+│   ├── vite.config.ts             # Dev server and compilation setups
+│   └── Dockerfile                 # Multi-stage production Nginx Dockerfile
 ├── data/
 │   ├── mock_companies.json        # 20 demo companies
 │   └── mock_contacts.json         # 40 demo contacts
@@ -185,7 +190,7 @@ xlventures_hackathon/
 
 | Component | Technology |
 |-----------|-----------|
-| Frontend | Streamlit |
+| Frontend | React (Vite + TS + Tailwind v4) |
 | Backend | FastAPI |
 | Orchestration | LangGraph-inspired StateGraph |
 | LLM | OpenAI GPT (with mock fallback) |

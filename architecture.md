@@ -58,16 +58,17 @@ state = await _hitl_node(state)  # Pauses for human approval
 - Graceful fallback chain: Live API → Mock data → Generic fallback
 - Each tool wraps the pattern: check cache → try live → use mock
 
-## Decision 4: Streamlit (Not React/Vue)
+## Decision 4: React SPA (Upgraded from Streamlit)
 
-**Choice:** Single-file Streamlit frontend over a custom SPA.
+**Choice:** Structured React Single Page Application (Vite + TypeScript + Tailwind CSS v4) over the original single-file Streamlit client.
 
 **Rationale:**
-- Streamlit provides rapid prototyping with built-in state management
-- Single file (`streamlit_app.py`) keeps complexity manageable
-- Built-in components (forms, charts, tables, file downloads) cover all our needs
-- Multi-page navigation via sidebar radio buttons
-- Custom CSS injection for premium visual polish
+- Streamlit was excellent for the initial 24-hour setup, but lacked the custom styling control, background data syncing, and individual component loading states needed for a premium product.
+- Upgrading to a React SPA allowed us to build custom interactive components:
+  - Background polling dashboard metrics that update counts seamlessly.
+  - A visual circular Average Match Score progress gauge and responsive funnel graphs.
+  - Interactive email sandbox editor with inline inputs, and Priority Kanban Task Boards for CRM syncing.
+  - Granular loading state tracking so individual card requests (e.g. enriching one lead) do not freeze the rest of the application.
 
 ## Decision 5: Human-in-the-Loop via Status States
 
@@ -139,7 +140,7 @@ Planner Agent → Discovery Agent → SerpAPI (or mock)
 |------------|--------|---------------|
 | Speed to prototype | Python | Fastest for AI/ML prototypes |
 | API framework | FastAPI | Async, auto-docs, Pydantic integration |
-| Frontend | Streamlit | Rapid prototyping, built-in state |
+| Frontend | React (Vite + TS + Tailwind v4) | Highly interactive SPA, custom radial widgets, offline check screen |
 | LLM | OpenAI GPT | Best quality/cost for text generation |
 | Database | SQLite | Zero-config, portable, sufficient for demo |
 | Vector DB | ChromaDB | In-memory, Python-native, easy setup |
