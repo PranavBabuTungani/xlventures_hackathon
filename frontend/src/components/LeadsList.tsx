@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  X, 
-  Mail, 
+import {
+  X,
+  Mail,
   Send,
   Database,
   CheckCircle,
@@ -10,7 +10,8 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  UserCheck
+  UserCheck,
+  Search
 } from 'lucide-react';
 import { api } from '../api';
 import type { Campaign, Lead } from '../api';
@@ -23,6 +24,7 @@ interface LeadsListProps {
 export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats }) => {
   const [selectedCampaignId, setSelectedCampaignId] = useState<number | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -62,7 +64,7 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
   const handleBatchApprove = async () => {
     const validatedLeads = leads.filter(l => l.status === 'validated');
     if (validatedLeads.length === 0) return;
-    
+
     setLoading(true);
     try {
       await Promise.all(validatedLeads.map(l => api.approveLead(l.id)));
@@ -234,6 +236,20 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
         </p>
       </div>
 
+      {/* Global Search Bar */}
+      <div className="relative">
+        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <Search size={18} className="text-slate-500" />
+        </div>
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search by company name, industry, employees, or tech stack..."
+          className="w-full bg-[#0f1524] border border-slate-800 focus:border-indigo-500 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 focus:outline-none transition-colors"
+        />
+      </div>
+
       {/* Campaign selection & Filters tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <select
@@ -254,11 +270,10 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
             <button
               key={opt}
               onClick={() => setStatusFilter(opt)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
-                statusFilter === opt
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${statusFilter === opt
                   ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/30'
                   : 'bg-slate-900/60 border border-slate-800/40 text-slate-400 hover:text-slate-200'
-              }`}
+                }`}
             >
               {opt}
             </button>
@@ -297,7 +312,18 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
             <span className="text-sm">Fetching campaign prospects...</span>
           </div>
         ) : leads.length > 0 ? (
-          leads.map((lead) => {
+          leads.filter((lead) => {
+            if (!searchQuery) return true;
+            const q = searchQuery.toLowerCase();
+            const ed = lead.enriched_data;
+            return (
+              lead.company_name.toLowerCase().includes(q) ||
+              lead.domain.toLowerCase().includes(q) ||
+              (ed?.industry && ed.industry.toLowerCase().includes(q)) ||
+              (ed?.employees && ed.employees.toString().includes(q)) ||
+              (ed?.tech_stack && ed.tech_stack.some(t => t.toLowerCase().includes(q)))
+            );
+          }).map((lead) => {
             const ed = lead.enriched_data;
             const isLeadLoading = loadingLeads[lead.id];
             const isLeadExpanded = expandedLeads[lead.id];
@@ -311,13 +337,12 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
               >
                 {/* Score border gradient line */}
                 <div
-                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${
-                    lead.match_score >= 70
+                  className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${lead.match_score >= 70
                       ? 'from-emerald-500 to-teal-400'
                       : lead.match_score >= 45
-                      ? 'from-amber-500 to-orange-400'
-                      : 'from-red-500 to-rose-400'
-                  }`}
+                        ? 'from-amber-500 to-orange-400'
+                        : 'from-red-500 to-rose-400'
+                    }`}
                 ></div>
 
                 {/* Lead Card Header */}
@@ -365,13 +390,12 @@ export const LeadsList: React.FC<LeadsListProps> = ({ campaigns, refreshStats })
                     </div>
                     <div className="w-24 bg-slate-900 border border-slate-800 rounded-full h-2 overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${
-                          lead.match_score >= 70
+                        className={`h-full rounded-full ${lead.match_score >= 70
                             ? 'bg-emerald-500'
                             : lead.match_score >= 45
-                            ? 'bg-amber-500'
-                            : 'bg-red-500'
-                        }`}
+                              ? 'bg-amber-500'
+                              : 'bg-red-500'
+                          }`}
                         style={{ width: `${lead.match_score}%` }}
                       ></div>
                     </div>

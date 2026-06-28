@@ -41,6 +41,12 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
     }
   }, [campaigns, selectedCampaignId]);
 
+  const emailTemplates: Record<string, string> = {
+    "Direct/Concise Pitch": "Hi [Name],\n\nI noticed [Company] is growing rapidly. Our platform can help you scale your operations efficiently.\n\nAre you open to a quick 10-min chat next week?\n\nBest,\n[Your Name]",
+    "Problem-First Pitch": "Hi [Name],\n\nMost teams at [Company]'s stage struggle with manual, time-consuming processes.\n\nWe built a solution that automates this workflow, saving hours of work. Would you be interested in seeing how it works?\n\nBest,\n[Your Name]",
+    "Follow-up Draft": "Hi [Name],\n\nJust floating this to the top of your inbox. Are you still focused on improving your pipeline this quarter?\n\nHappy to share some insights on how similar companies are solving this.\n\nBest,\n[Your Name]"
+  };
+
   const fetchCampaignLeads = useCallback(async () => {
     if (!selectedCampaignId) return;
     setLoading(true);
@@ -284,6 +290,32 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
                             </div>
 
                             <div className="space-y-3">
+                              <div>
+                                <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">
+                                  Template Presets
+                                </span>
+                                <select 
+                                  className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 mb-2"
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    if (val && emailTemplates[val]) {
+                                      const body = emailTemplates[val]
+                                        .replace(/\[Name\]/g, contact.name.split(' ')[0] || 'there')
+                                        .replace(/\[Company\]/g, lead.company_name);
+                                      setEmailSandbox(prev => ({
+                                        ...prev,
+                                        [lead.id]: { ...prev[lead.id]!, body }
+                                      }));
+                                    }
+                                  }}
+                                >
+                                  <option value="">-- Apply a Template Preset --</option>
+                                  {Object.keys(emailTemplates).map(tmpl => (
+                                    <option key={tmpl} value={tmpl}>{tmpl}</option>
+                                  ))}
+                                </select>
+                              </div>
+
                               <div>
                                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">
                                   Subject Line
