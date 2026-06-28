@@ -5,10 +5,11 @@ Follow these simple steps to configure and run the application on your machine.
 ---
 
 ### Prerequisites
-- Python 3.10+ installed and added to PATH
-- Requirements installed (FastAPI, Streamlit, LangGraph, etc.)
-  - To install dependencies, run:
-    pip install -r backend/requirements.txt
+- Python 3.10+ and Node.js (v18+) installed
+- Backend requirements installed (FastAPI, LangGraph, etc.):
+  - Run: pip install -r backend/requirements.txt
+- Frontend node modules installed:
+  - Run: cd frontend && npm install
 
 ---
 
@@ -21,11 +22,22 @@ Follow these simple steps to configure and run the application on your machine.
      python main.py
    - Keep this terminal window open. The server will run on http://localhost:8000.
 
-2. START THE STREAMLIT FRONTEND:
-   - Open a SEPARATE terminal window and navigate to the project root directory.
-   - Start the Streamlit application:
-     streamlit run frontend/streamlit_app.py
-   - Streamlit will launch the web application in your default browser at http://localhost:8501.
+2. START THE FRONTEND:
+
+   You can run either the new premium React UI or the original Streamlit UI:
+
+   A) RUN THE REACT FRONTEND (Recommended):
+      - Open a SEPARATE terminal window and navigate to the frontend directory:
+        cd frontend
+      - Start the React application:
+        npm run dev
+      - Vite will launch the web application at http://localhost:8501.
+
+   B) RUN THE STREAMLIT FRONTEND (Backup):
+      - Open a SEPARATE terminal window and navigate to the project root directory.
+      - Start the Streamlit application:
+        streamlit run frontend/streamlit_app.py.bak --server.port=8501
+      - Streamlit will launch the web application at http://localhost:8501.
 
 ---
 
