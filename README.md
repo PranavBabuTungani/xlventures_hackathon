@@ -194,6 +194,3 @@ xlventures_hackathon/
 | APIs | SerpAPI, Clearbit, Hunter.io |
 | Deployment | Docker Compose |
 
-## 📄 License
-
-Built for XL Ventures Hackathon 2024. MIT License.
