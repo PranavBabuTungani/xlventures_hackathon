@@ -95,9 +95,9 @@ function App() {
   return (
     <div className="flex min-h-screen bg-[#090d16]">
       {/* Sidebar navigation */}
-      <Sidebar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
         stats={stats}
         refreshStats={refreshStatsOnly}
       />
@@ -105,27 +105,27 @@ function App() {
       {/* Main Panel Content Area */}
       <main className="flex-1 p-8 overflow-y-auto max-w-6xl mx-auto">
         {activeTab === 'dashboard' && (
-          <Dashboard 
-            campaigns={campaigns} 
-            stats={stats} 
-            refreshStats={refreshStatsOnly} 
+          <Dashboard
+            campaigns={campaigns}
+            stats={stats}
+            refreshStats={refreshStatsOnly}
           />
         )}
         {activeTab === 'campaign' && (
-          <CampaignForm 
-            campaigns={campaigns} 
-            refreshCampaigns={handleRefreshCampaigns} 
+          <CampaignForm
+            campaigns={campaigns}
+            refreshCampaigns={handleRefreshCampaigns}
           />
         )}
         {activeTab === 'leads' && (
-          <LeadsList 
-            campaigns={campaigns} 
-            refreshStats={loadData} 
+          <LeadsList
+            campaigns={campaigns}
+            refreshStats={loadData}
           />
         )}
         {activeTab === 'execution' && (
-          <ExecutionHub 
-            campaigns={campaigns} 
+          <ExecutionHub
+            campaigns={campaigns}
           />
         )}
       </main>

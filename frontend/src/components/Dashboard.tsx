@@ -57,15 +57,20 @@ export const Dashboard: React.FC<DashboardProps> = ({
       const activitiesRes = await api.getActivityLog(selectedCampaignId, 15);
       setActivities(activitiesRes);
 
-      // 3. Fetch Top Leads (from the selected campaign or the first active one)
-      let activeCampaignId = selectedCampaignId;
-      if (!activeCampaignId && campaigns.length > 0) {
-        activeCampaignId = campaigns[0].id;
+      // 3. Fetch Top Leads — aggregate across ALL campaigns when none is selected
+      let allLeads: Lead[] = [];
+      if (selectedCampaignId) {
+        allLeads = await api.getLeads(selectedCampaignId);
+      } else if (campaigns.length > 0) {
+        // Fetch leads from every campaign and merge
+        const allResults = await Promise.all(
+          campaigns.map(c => api.getLeads(c.id))
+        );
+        allLeads = allResults.flat();
       }
 
-      if (activeCampaignId) {
-        const leadsRes = await api.getLeads(activeCampaignId);
-        const scoredLeads = leadsRes
+      if (allLeads.length > 0) {
+        const scoredLeads = allLeads
           .filter(l => l.match_score > 0)
           .sort((a, b) => b.match_score - a.match_score)
           .slice(0, 3);
@@ -73,7 +78,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         // Compute Match Score Distribution
         const bins = { '0-20': 0, '21-40': 0, '41-60': 0, '61-80': 0, '81-100': 0 };
-        leadsRes.forEach(l => {
+        allLeads.forEach(l => {
           const s = l.match_score;
           if (s <= 20) bins['0-20']++;
           else if (s <= 40) bins['21-40']++;
@@ -289,27 +294,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <Zap size={18} className="text-indigo-400" />
               Match Score Distribution
             </h3>
-            
+
             {scoreDistribution.length > 0 ? (
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={scoreDistribution} margin={{ top: 10, right: 30, left: 0, bottom: 20 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                    <XAxis 
-                      dataKey="name" 
-                      stroke="#475569" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }} 
-                      axisLine={false} 
+                    <XAxis
+                      dataKey="name"
+                      stroke="#475569"
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                      axisLine={false}
                       tickLine={false}
                     />
-                    <YAxis 
-                      stroke="#475569" 
-                      tick={{ fill: '#94a3b8', fontSize: 12 }} 
-                      axisLine={false} 
+                    <YAxis
+                      stroke="#475569"
+                      tick={{ fill: '#94a3b8', fontSize: 12 }}
+                      axisLine={false}
                       tickLine={false}
                       allowDecimals={false}
                     />
-                    <Tooltip 
+                    <Tooltip
                       cursor={{ fill: 'rgba(99, 102, 241, 0.1)' }}
                       contentStyle={{ backgroundColor: '#0f1524', border: '1px solid #1e293b', borderRadius: '8px', color: '#f1f5f9' }}
                       itemStyle={{ color: '#818cf8', fontWeight: 'bold' }}
@@ -392,10 +397,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         <div className="w-16 bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700/50">
                           <div
                             className={`h-full rounded-full ${lead.match_score >= 70
-                                ? 'bg-emerald-500'
-                                : lead.match_score >= 45
-                                  ? 'bg-amber-500'
-                                  : 'bg-red-500'
+                              ? 'bg-emerald-500'
+                              : lead.match_score >= 45
+                                ? 'bg-amber-500'
+                                : 'bg-red-500'
                               }`}
                             style={{ width: `${lead.match_score}%` }}
                           ></div>
@@ -424,7 +429,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             {stats ? (
               <div className="flex flex-col items-center">
                 <div className="relative flex items-center justify-center">
-                  <svg className="w-36 h-36 transform -rotate-90">
+                  <svg className="w-36 h-36 transform -rotate-90" viewBox={`0 0 ${radius * 2} ${radius * 2}`}>
                     {/* Background Circle */}
                     <circle
                       className="text-slate-800"
@@ -449,7 +454,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     />
                   </svg>
                   {/* Center Text */}
-                  <div className="absolute text-3xl font-black font-display text-slate-100">
+                  <div className="absolute inset-0 flex items-center justify-center text-3xl font-black font-display text-slate-100">
                     {avgScore.toFixed(0)}
                   </div>
                 </div>

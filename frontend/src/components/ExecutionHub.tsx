@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Mail, 
-  Send, 
-  Download, 
-  Loader2, 
+import {
+  Mail,
+  Send,
+  Download,
+  Loader2,
   ChevronDown,
   ChevronUp,
   FileText,
-  UserCheck
+  UserCheck,
+  CheckCircle,
+  X
 } from 'lucide-react';
 import { api } from '../api';
 import type { Campaign, Lead } from '../api';
@@ -19,7 +21,7 @@ interface ExecutionHubProps {
 export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
   const [selectedCampaignId, setSelectedCampaignId] = useState<number | null>(null);
   const [activeSubTab, setActiveSubTab] = useState<'email' | 'crm' | 'export'>('email');
-  
+
   // Leads states
   const [approvedLeads, setApprovedLeads] = useState<Lead[]>([]);
   const [actionedLeads, setActionedLeads] = useState<Lead[]>([]);
@@ -33,6 +35,8 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
   const [expandedApprovedLeads, setExpandedApprovedLeads] = useState<{ [id: number]: boolean }>({});
   const [sendingEmailId, setSendingEmailId] = useState<number | null>(null);
   const [syncingCrmId, setSyncingCrmId] = useState<number | null>(null);
+  const [toast, setToast] = useState<{ message: string; detail: string; visible: boolean }>({ message: '', detail: '', visible: false });
+  const toastTimerRef = React.useRef<any>(null);
 
   // Set default campaign on mount
   useEffect(() => {
@@ -100,13 +104,29 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
     setSendingEmailId(null);
   };
 
+  const showToast = (message: string, detail: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, detail, visible: true });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(prev => ({ ...prev, visible: false }));
+    }, 4000);
+  };
+
   const handleSyncCrmTask = async (leadId: number) => {
     setSyncingCrmId(leadId);
     try {
       await api.executeAction(leadId, 'crm_task');
       await fetchCampaignLeads();
+      showToast(
+        '✅ CRM Task Synced Successfully',
+        'A follow-up task has been created in the CRM pipeline. Head to your CRM dashboard (e.g. HubSpot / Salesforce) to assign owners and set follow-up reminders.'
+      );
     } catch (err) {
       console.error('Failed to sync CRM task:', err);
+      showToast(
+        '⚠️ Sync Failed',
+        'Could not create CRM task. Please verify your backend is running and try again.'
+      );
     } finally {
       setSyncingCrmId(null);
     }
@@ -117,12 +137,12 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
     setExporting(true);
     try {
       const exportUrl = api.getExportUrl(selectedCampaignId);
-      
+
       // Perform simple client side anchor download
       const response = await fetch(exportUrl);
       if (!response.ok) throw new Error('Export failed');
       const blob = await response.blob();
-      
+
       const link = document.createElement('a');
       link.href = window.URL.createObjectURL(blob);
       link.download = `leads_campaign_${selectedCampaignId}.csv`;
@@ -185,11 +205,10 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
             <button
               key={tab.id}
               onClick={() => setActiveSubTab(tab.id as any)}
-              className={`pb-4 px-1 font-bold transition-all relative ${
-                activeSubTab === tab.id
+              className={`pb-4 px-1 font-bold transition-all relative ${activeSubTab === tab.id
                   ? 'text-indigo-400 font-extrabold'
                   : 'text-slate-400 hover:text-slate-200'
-              }`}
+                }`}
             >
               {tab.label}
               {activeSubTab === tab.id && (
@@ -294,7 +313,7 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
                                 <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">
                                   Template Presets
                                 </span>
-                                <select 
+                                <select
                                   className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 mb-2"
                                   onChange={(e) => {
                                     const val = e.target.value;
@@ -429,11 +448,10 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
                                     <h4 className="font-bold text-xs text-slate-200 leading-snug">
                                       Follow up with {lead.company_name}
                                     </h4>
-                                    <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border uppercase tracking-wider ${
-                                      lead.status === 'actioned'
+                                    <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded border uppercase tracking-wider ${lead.status === 'actioned'
                                         ? 'bg-purple-500/10 border-purple-500/25 text-purple-400'
                                         : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                                    }`}>
+                                      }`}>
                                       {lead.status === 'actioned' ? 'Synced' : 'Pending'}
                                     </span>
                                   </div>
@@ -541,15 +559,14 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
                                 <td className="py-3 pr-4 font-bold text-slate-200">🏢 {lead.company_name}</td>
                                 <td className="py-3 px-4 text-indigo-400">{lead.domain}</td>
                                 <td className="py-3 px-4 uppercase text-[9px] font-black text-slate-400">
-                                  <span className={`px-2 py-0.5 rounded border ${
-                                    lead.status === 'actioned'
+                                  <span className={`px-2 py-0.5 rounded border ${lead.status === 'actioned'
                                       ? 'bg-purple-500/10 border-purple-500/20 text-purple-400'
                                       : lead.status === 'approved'
-                                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-450'
-                                      : lead.status === 'rejected'
-                                      ? 'bg-red-500/10 border-red-500/20 text-red-400'
-                                      : 'bg-slate-800 border-slate-750 text-slate-400'
-                                  }`}>
+                                        ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-450'
+                                        : lead.status === 'rejected'
+                                          ? 'bg-red-500/10 border-red-500/20 text-red-400'
+                                          : 'bg-slate-800 border-slate-750 text-slate-400'
+                                    }`}>
                                     {lead.status}
                                   </span>
                                 </td>
@@ -574,6 +591,52 @@ export const ExecutionHub: React.FC<ExecutionHubProps> = ({ campaigns }) => {
           </>
         )}
       </div>
+
+      {/* Toast Notification */}
+      <div
+        className={`fixed bottom-6 right-6 z-50 max-w-sm transition-all duration-500 ease-in-out ${
+          toast.visible
+            ? 'opacity-100 translate-y-0'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+      >
+        <div className="bg-[#0f1524] border border-indigo-500/30 rounded-2xl p-4 shadow-2xl shadow-indigo-500/10 backdrop-blur-sm">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0 mt-0.5">
+              <CheckCircle size={20} className="text-emerald-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h4 className="text-sm font-bold text-slate-100">{toast.message}</h4>
+              <p className="text-xs text-slate-400 mt-1 leading-relaxed">{toast.detail}</p>
+            </div>
+            <button
+              onClick={() => setToast(prev => ({ ...prev, visible: false }))}
+              className="flex-shrink-0 text-slate-500 hover:text-slate-300 transition-colors"
+            >
+              <X size={14} />
+            </button>
+          </div>
+          {/* Progress bar that drains over 4s */}
+          {toast.visible && (
+            <div className="mt-3 w-full bg-slate-800 rounded-full h-0.5 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full"
+                style={{
+                  animation: 'toast-drain 4s linear forwards'
+                }}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Toast drain animation keyframes */}
+      <style>{`
+        @keyframes toast-drain {
+          from { width: 100%; }
+          to { width: 0%; }
+        }
+      `}</style>
     </div>
   );
 };
