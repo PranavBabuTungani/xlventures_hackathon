@@ -1,6 +1,6 @@
 """
 Email generation and sending tool.
-Uses OpenAI for personalized email generation, with mock fallback.
+Uses Groq (OpenAI-compatible API) for personalized email generation, with mock fallback.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ async def generate_email(
         log_activity("Execution Agent", "Cache hit", f"Using cached email for {contact_name}")
         return cached
 
-    if settings.has_openai:
+    if settings.has_groq:
         result = await _generate_with_llm(
             contact_name, contact_title, company_name,
             company_description, trigger, sender_name, sender_company
@@ -49,11 +49,15 @@ async def _generate_with_llm(
     contact_name: str, contact_title: str, company_name: str,
     company_description: str, trigger: str, sender_name: str, sender_company: str,
 ) -> dict[str, Any]:
-    """Generate email using OpenAI."""
+    """Generate email using Groq (via OpenAI-compatible client)."""
     try:
         from openai import AsyncOpenAI
 
-        client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        # Groq exposes an OpenAI-compatible REST API — same client, different base_url.
+        client = AsyncOpenAI(
+            api_key=settings.GROQ_API_KEY,
+            base_url="https://api.groq.com/openai/v1",
+        )
 
         prompt = f"""Write a personalized B2B outreach email with the following details:
 
@@ -90,11 +94,11 @@ Return ONLY a JSON object with "subject" and "body" keys."""
         email_data["model_used"] = settings.LLM_MODEL
 
         log_activity("Execution Agent", "Email generated",
-                     f"LLM-generated email for {contact_name} at {company_name}")
+                     f"Groq-generated email for {contact_name} at {company_name}")
         return email_data
 
     except Exception as e:
-        log_activity("Execution Agent", "LLM error",
+        log_activity("Execution Agent", "Groq LLM error",
                      f"Falling back to mock email: {str(e)}")
         return _generate_mock(
             contact_name, contact_title, company_name,

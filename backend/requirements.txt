@@ -11,3 +11,4 @@ langgraph>=0.2.20
 pandas==2.2.0
 requests==2.32.0
 streamlit==1.38.0
+slowapi==0.1.9

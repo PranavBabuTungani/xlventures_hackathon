@@ -207,18 +207,16 @@ export const api = {
 
   // System endpoints
   async getSystemStatus(): Promise<{
-    openai_loaded: boolean;
-    grok_loaded: boolean;
-    serpapi_loaded: boolean;
-    hunter_loaded: boolean;
-    clearbit_loaded: boolean;
+    groq:     { loaded: boolean; masked: string | null };
+    serpapi:  { loaded: boolean; masked: string | null };
+    clearbit: { loaded: boolean; masked: string | null };
+    hunter:   { loaded: boolean; masked: string | null };
   }> {
     return request<{
-      openai_loaded: boolean;
-      grok_loaded: boolean;
-      serpapi_loaded: boolean;
-      hunter_loaded: boolean;
-      clearbit_loaded: boolean;
+      groq:     { loaded: boolean; masked: string | null };
+      serpapi:  { loaded: boolean; masked: string | null };
+      clearbit: { loaded: boolean; masked: string | null };
+      hunter:   { loaded: boolean; masked: string | null };
     }>('/system/status');
   },
 };
